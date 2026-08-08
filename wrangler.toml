@@ -1,0 +1,13 @@
+name = "jazwooden"
+pages_build_output_dir = "."
+
+# Cloudflare Pages Functions Environment Variables
+[vars]
+GOOGLE_APPS_SCRIPT_URL = ""
+GOOGLE_INTEGRATION_SECRET = ""
+
+# KV Namespace Binding for Cross-Device State Sync
+# Create KV in Cloudflare Dashboard: Workers & Pages -> KV -> Create Namespace "JAZ_KV"
+# kv_namespaces = [
+#   { binding = "JAZ_KV", id = "<YOUR_KV_NAMESPACE_ID>" }
+# ]
