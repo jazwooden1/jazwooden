@@ -20,8 +20,14 @@ const ALL_15_TABS = [
 ];
 
 // Login verification
-function handleAdminLogin(event) {
+async function handleAdminLogin(event) {
   event.preventDefault();
+  
+  // Fetch latest cloud state (assistants & settings) before validating passcode
+  if (window.db && typeof window.db.syncWithCloud === 'function') {
+    try { await window.db.syncWithCloud(); } catch (e) {}
+  }
+
   const password = document.getElementById('admin-pass').value.trim();
   
   // Passcode for main admin
