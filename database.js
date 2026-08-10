@@ -480,7 +480,11 @@ class DatabaseService {
       uploads.unshift(entry);
     }
 
-    localStorage.setItem('jaz_order_uploads', JSON.stringify(uploads));
+    try {
+      localStorage.setItem('jaz_order_uploads', JSON.stringify(uploads));
+    } catch (e) {
+      console.warn('LocalStorage quota exceeded for upload tracking, continuing safely:', e);
+    }
     return entry;
   }
 
@@ -838,15 +842,17 @@ class DatabaseService {
       const reader = new FileReader();
       reader.onloadend = () => {
         const base64Url = reader.result;
-        this.saveOrderUpload({
-          ...metadata,
-          fileUrl: base64Url,
-          original_file_name: file.name,
-          file_size: file.size,
-          mime_type: file.type,
-          upload_status: 'uploaded',
-          google_sync_status: 'pending'
-        });
+        try {
+          this.saveOrderUpload({
+            ...metadata,
+            fileUrl: (base64Url && base64Url.length < 100000) ? base64Url : (file.name || 'image.jpg'),
+            original_file_name: file.name,
+            file_size: file.size,
+            mime_type: file.type,
+            upload_status: 'uploaded',
+            google_sync_status: 'pending'
+          });
+        } catch(e) {}
         resolve(base64Url);
       };
       reader.readAsDataURL(file);
