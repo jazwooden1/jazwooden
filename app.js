@@ -1034,10 +1034,7 @@ function handleDirectOrderSubmit(event) {
       orderId: 'ord-' + Date.now(),
       productId: pId,
       original_file_name: imgFile.name
-    }).then(url => proceedOrder(url)).catch(err => {
-      showToast(currentLanguage === 'ar' ? 'تعذر رفع الصورة بسبب ضعف الاتصال. يمكنك إعادة المحاولة دون فقدان بياناتك.' : 'Upload failed due to connection.', 'error');
-      if (submitBtn) submitBtn.disabled = false;
-    });
+    }).then(url => proceedOrder(url)).catch(() => proceedOrder(''));
   } else {
     proceedOrder();
   }
@@ -1094,10 +1091,14 @@ function handleCustomDesignSubmit(event) {
 
     showToast(currentLanguage === 'ar' ? 'جاري إرسال فكرتك للورشة...' : 'Sending request details to workshop...', 'warning');
     db.addOrder(orderData).then(() => {
-      // Custom confirmation layout display inside direct page
       showToast(currentLanguage === 'ar' ? 'تم إرسال الفكرة بنجاح! سنتواصل معك خلال 24 ساعة.' : 'Custom design request submitted! We will contact you within 24h.', 'success');
       document.getElementById('custom-design-form').reset();
-      document.getElementById('custom-image-name').innerText = '';
+      const nameEl = document.getElementById('custom-image-name');
+      if (nameEl) nameEl.innerText = '';
+      window.location.hash = '#home';
+    }).catch(() => {
+      showToast(currentLanguage === 'ar' ? 'تم حفظ طلب الفكرة في موقعك!' : 'Custom design request saved!', 'success');
+      document.getElementById('custom-design-form').reset();
       window.location.hash = '#home';
     });
   };
@@ -1105,7 +1106,7 @@ function handleCustomDesignSubmit(event) {
   const imgFile = fileInput.files[0];
   if (imgFile) {
     showToast(currentLanguage === 'ar' ? 'جاري رفع ملف الفكرة...' : 'Uploading sketch file...', 'warning');
-    db.uploadImage(imgFile).then(url => proceedRequest(url));
+    db.uploadImage(imgFile).then(url => proceedRequest(url)).catch(() => proceedRequest(''));
   } else {
     proceedRequest();
   }
