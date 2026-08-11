@@ -207,8 +207,8 @@ class DatabaseService {
     if (!localStorage.getItem('jaz_google_settings')) {
       const defaultGoogleSettings = {
         google_integration_enabled: true,
-        apps_script_url: 'https://script.google.com/macros/s/AKfycbzbBkeJEAY2Bh6BGLjjeDh5MQUiDKG0hIQwMizWeL1Vj574m_WR3a300IUMF1KHX6fX/exec',
-        google_sheet_id: '1dNzkqut1BTHtKzPBeim48Z1FQNYaieTnLxEkwTeeAhQ',
+        apps_script_url: 'https://script.google.com/macros/s/AKfycbzWg_v49gGKtGY6Yn2-aet90_EoZsQsJXSzVjXLyaYKebcPMofiZCx575udU21J2hFJfQ/exec',
+        google_sheet_id: '1V_FvEKSps2FFOcCOyhVk2AT_IoKsNKwegC-TfDCPxFw',
         google_sheet_name: 'Orders',
         google_drive_folder_id: '1LmAUieTrBTclVOIWQG-Ss5QVlOrd2-ja',
         integration_secret_encrypted: 'jazwooden-secret-key-2026',
