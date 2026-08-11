@@ -1010,6 +1010,8 @@ function handleDirectOrderSubmit(event) {
       image_link: imageUrl,
       image_required: isImageRequired,
       image_requirement_status: isImageRequired ? (imageUrl ? 'uploaded' : 'failed') : 'not_required',
+      address: notes || 'طلب شراء مباشر أونلاين',
+      city: 'عمان / الأردن',
       notes: notes
     };
 
@@ -1084,8 +1086,10 @@ function handleCustomDesignSubmit(event) {
       category: 'custom-made',
       price: 0,
       original_price: 0,
-      custom_phrase: '',
+      custom_phrase: idea,
       image_link: imageUrl,
+      address: 'طلب أونلاين عبر المتجر',
+      city: 'عمان / الأردن',
       notes: idea
     };
 
@@ -1157,8 +1161,10 @@ function handleCartCheckoutSubmit(event) {
     category: 'cart-checkout',
     price: totalJOD,
     original_price: subtotalJOD,
-    custom_phrase: '',
-    image_link: cart.map(item => item.uploadedImageUrl).filter(url => url.length > 0).join(' , '),
+    custom_phrase: cart.map(i => i.customPhrase).filter(p => Boolean(p)).join(' | '),
+    image_link: cart.map(item => item.uploadedImageUrl).filter(url => Boolean(url)).join(' , '),
+    address: address,
+    city: 'عمان / الأردن',
     notes: `Delivery address: ${address}`
   };
 
