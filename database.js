@@ -697,40 +697,8 @@ class DatabaseService {
     const orders = this.getOrders();
     order.id = order.id || ('ord-' + Date.now());
     order.order_uuid = order.order_uuid || ('uuid-' + Date.now() + '-' + Math.random().toString(36).substr(2, 6));
-    // Formatted 7-column export enrichment directly from website code
-    const now = new Date();
-    const formattedDate = now.getFullYear() + '/' + 
-      String(now.getMonth() + 1).padStart(2, '0') + '/' + 
-      String(now.getDate()).padStart(2, '0') + ' ' + 
-      String(now.getHours()).padStart(2, '0') + ':' + 
-      String(now.getMinutes()).padStart(2, '0') + ':' + 
-      String(now.getSeconds()).padStart(2, '0');
-
-    const orderTypeTranslations = {
-      'Cart Purchase': 'شراء من السلة',
-      'Custom Design Request': 'طلب تصميم مخصص',
-      'Custom Order': 'طلب مخصص',
-      'Direct Purchase': 'شراء مباشر'
-    };
-    const translatedType = orderTypeTranslations[order.order_type] || order.order_type || 'شراء مباشر';
-
-    order.date_and_type = formattedDate + '\n' + translatedType;
-    order.customer_name = order.name || order.customer_name || 'عميل موقع';
-    
-    const country = order.country_code || '';
-    const phone = order.phone || order.phone_number || '';
-    order.phone_number = country ? (country + ' ' + phone) : phone;
-
-    order.product_name = order.product_name || order.product || 'منتج خشبي';
-    order.price = (order.price !== undefined ? order.price : 0) + ' JOD';
-
-    const customParts = [];
-    if (order.custom_phrase) customParts.push('العبارة: ' + order.custom_phrase);
-    if (order.notes || order.address) customParts.push('التفاصيل: ' + (order.notes || order.address));
-    order.customization = customParts.length > 0 ? customParts.join('\n') : 'بدون عبارة';
-
     order.date = order.date || new Date().toISOString();
-    order.status = order.status || 'جديد (New)';
+    order.status = order.status || 'New';
     order.google_sync_status = order.google_sync_status || 'pending';
 
     orders.unshift(order);
