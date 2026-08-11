@@ -1,115 +1,118 @@
-# Jazwooden - Premium Handmade Wooden Products Website
+# 🪵 منصة Jazwooden | دليل التشغيل والربط والنشر الإنتاجي (Production Guide)
 
-A responsive, translation-ready (Arabic RTL / English LTR) Single Page Application (SPA) designed for **Jazwooden** (custom and illuminated wooden crafts). Built using static HTML/CSS/JS with a Serverless API backend ready to deploy on **Cloudflare Pages** and sync directly with a free **Google Sheets** database.
+مرحباً بك في وثيقة التشغيل الشاملة لمنصة **Jazwooden** المصممة بالكامل وفق أعلى المعايير الهندسية والإنتاجية للورشة المنزلية المتخصصة في التحف والديكورات الخشبية المضيئة والهدايا الشخصية المخصصة.
 
 ---
 
-## 📁 Project Structure
+## 📌 1. وصف المشروع والمعمارية البرمجية
 
+* **الواجهة الأمامية (Frontend)**: React 18 + Vite 5 + Tailwind CSS v4 مع نظام ألوان خشبي دافئ وتصميم عربي RTL تفاعلي بالكامل (Mobile First).
+* **الخلفية والخوادم (Backend)**: Cloudflare Pages Serverless Functions (`/functions/api/...`) تضمن تشغيل كل الأسرار والتكاملات من جانب السيرفر حصرياً ومنع كشف أي مفاتيح API في متصفح الزائر.
+* **التكاملات الرسمية (Integrations)**:
+  1. **Google Sheets API v4**: لحفظ أسطر الطلبات بـ 14 عموداً مع التحديث التلقائي لحالة الواتساب وتخزين المعرف الفريد.
+  2. **Google Drive API v3**: لإنشاء مجلدات فرعية ورسائل الرفع وتخزين صور عملاء الورشة وحفظ الروابط العامة.
+  3. **Meta WhatsApp Business Cloud API v18.0**: لتوجيه قوالب التوثيق والتأكيد الرسمية للعملاء برقم الطلب وتحديث الحالات.
+  4. **نظام المحاكاة الآمن (Mock Mode)**: تشغيل تلقائي آمن يضمن عمل المنصة وتجربة كافة الميزات بدون أخطاء حتى في غياب المفاتيح الحقيقية.
+
+---
+
+## 🚀 2. التثبيت والتشغيل المحلي (Local Setup)
+
+### الخطوة 1: تثبيت الحزم والمكتبات
+```bash
+npm install
 ```
-jazwooden-web/
-├── index.html                  # Core HTML single-page skeleton
-├── style.css                   # Premium wood theme visual styling & RTL support
-├── app.js                      # Core router, translation mapping & cart controls
-├── database.js                 # LocalStorage API interface & Imgbb uploader
-├── admin.js                    # Admin panel controllers & CRUD handlers
-├── google-sheets-script.js     # Google Apps Script Webhook source code
-├── README.md                   # Setup and deployment documentation
-└── functions/                  # Cloudflare Pages serverless functions folder
-    └── api/
-        ├── submit-order.js      # /api/submit-order (Logs orders & sends to Google)
-        └── submit-subscription.js # /api/submit-subscription (Logs newsletter signups)
+
+### الخطوة 2: تشغيل الخادم المحلي للتطوير
+```bash
+npm run dev
 ```
+افتح المتصفح على العنوان المحلّي: `http://localhost:5173`
+
+### الخطوة 3: تجربة بناء النسخة الإنتاجية
+```bash
+npm run build
+```
+سيتم إنشاء مجلد الإخراج الإنتاجي `dist`.
 
 ---
 
-## 🚀 How to Run the Project Locally
+## 🛡️ 3. تفعيل وتشغيل وضع المحاكاة الآمن (Mock Mode)
 
-The website features an automatic **LocalStorage fallback**. This means the site works 100% locally out-of-the-box without setting up any backend! Any products you add, orders you make, or settings you change are saved in your browser cache.
+عند التطوير المحلي أو التجربة بدون مفاتيح حقيقية، يكون وضع المحاكاة مفاعلاً تلقائياً عبر:
+```env
+MOCK_MODE=true
+```
+* تظهر جميع الرسائل في الكونسول وتتم تجربة السلة والطلب المباشر واستوديو التصميم ولوحة التحكم `/admin` بدقة 100%.
 
-### Option A: Direct Local Server (Recommended for quick testing)
-1. Install VS Code extension **Live Server** (or run `npx serve .` / `python -m http.server`).
-2. Open `index.html` in your browser.
-3. Access the Admin Panel at the bottom footer link: `Jazwooden Admin` -> login with **`jazadmin2026`**.
+---
 
-### Option B: Cloudflare Pages Wrangler (Testing Functions locally)
-To test the serverless function endpoints locally:
-1. Open your terminal in the `jazwooden-web` folder.
-2. Run wrangler dev server (uses local V8 node sandbox):
+## 📊 4. خطة ربط Google Sheets API
+
+1. افتح منصة [Google Cloud Console](https://console.cloud.google.com/).
+2. أنشئ مشروعاً جديداً باسم `Jazwooden-Prod`.
+3. ادخل إلى **APIs & Services ➡️ Library** وقم بتفعيل **Google Sheets API**.
+4. ادخل إلى **Credentials ➡️ Create Credentials ➡️ Service Account**.
+5. انسخ بريد الحساب الخدمي المقترن `GOOGLE_CLIENT_EMAIL`.
+6. افتح ملف شيت جوجل الموحد:
+   `https://docs.google.com/spreadsheets/d/1V_FvEKSps2FFOcCOyhVk2AT_IoKsNKwegC-TfDCPxFw/edit`
+7. اضغط **مشاركة (Share)** وأضف بريد الـ Service Account بصلاحية **محرر (Editor)**.
+
+---
+
+## 📁 5. خطة ربط Google Drive API
+
+1. في نفس مشروع Google Cloud Console، ادخل لـ **Library** وقم بتفعيل **Google Drive API**.
+2. افتح مجلد Google Drive الرئيسي للصور:
+   `https://drive.google.com/drive/u/0/folders/1LmAUieTrBTclVOIWQG-Ss5QVlOrd2-ja`
+3. اضغط **مشاركة (Share)** وأضف بريد الـ Service Account بصلاحية **محرر (Editor)**.
+
+---
+
+## 💬 6. خطة ربط Meta WhatsApp Business Cloud API
+
+1. ادخل لمنصة [Meta for Developers](https://developers.facebook.com/).
+2. أنشئ تطبيقاً من نوع **Business** وأضف منتج **WhatsApp**.
+3. قم بإنشاء قالب رسالة معتمد باسم `jaz_order_confirmation` باللغة العربية (`ar`) يحتوي على المتغيرات:
+   * `{{1}}`: اسم العميل
+   * `{{2}}`: رقم الطلب
+4. احصل على `WHATSAPP_PHONE_NUMBER_ID` و `WHATSAPP_ACCESS_TOKEN` المعتمدين.
+
+---
+
+## ☁️ 7. خطوات الرفع والتكامل مع Cloudflare Pages & GitHub
+
+1. **الرفع إلى GitHub**:
    ```bash
-   npx wrangler pages dev . --compatibility-date=2024-01-01
+   git add .
+   git commit -m "Deploy Jazwooden Complete Production Platform"
+   git push origin main
    ```
-3. Open `http://localhost:8788` in your browser.
+
+2. **الربط مع Cloudflare Pages**:
+   * ادخل إلى لوحة Cloudflare ➡️ **Workers & Pages ➡️ Create application ➡️ Pages ➡️ Connect to Git**.
+   * اختر مستودع `jazwooden`.
+   * **Framework preset**: `Vite`.
+   * **Build command**: `npm run build`.
+   * **Build output directory**: `dist`.
+
+3. **إضافة المتغيرات البيئية (Environment Variables)**:
+   في لوحة Cloudflare Pages ➡️ **Settings ➡️ Environment variables** أضف المفاتيح التالية:
+   * `MOCK_MODE` = `false`
+   * `GOOGLE_CLIENT_EMAIL` = `بريد الـ Service Account`
+   * `GOOGLE_PRIVATE_KEY` = `مفتاح RSA الخاص`
+   * `GOOGLE_SHEET_ID` = `1V_FvEKSps2FFOcCOyhVk2AT_IoKsNKwegC-TfDCPxFw`
+   * `GOOGLE_DRIVE_FOLDER_ID` = `1LmAUieTrBTclVOIWQG-Ss5QVlOrd2-ja`
+   * `WHATSAPP_ACCESS_TOKEN` = `رمز وصول Meta`
+   * `WHATSAPP_PHONE_NUMBER_ID` = `معرف الهاتف`
+   * `WHATSAPP_TEMPLATE_NAME` = `jaz_order_confirmation`
+   * `WHATSAPP_LANGUAGE_CODE` = `ar`
+   * `ADMIN_PASSWORD_HASH` = `jazadmin2026`
 
 ---
 
-## 📊 How to Set Up the Google Sheets Database
+## 🧪 8. دليل الاختبارات الفعالة ورسائل الأخطاء الشائعة
 
-You can store all order and subscription entries in a Google Sheet for free, without paying for servers.
-
-1. Create a new empty **Google Sheet**.
-2. Go to the top menu: **Extensions (إضافات)** -> **Apps Script (برمجة تطبيقات Google)**.
-3. Delete any default code and copy-paste the contents of [google-sheets-script.js](file:///C:/Users/moh/.gemini/antigravity/scratch/jazwooden-web/google-sheets-script.js).
-4. Click the **Save** (floppy disk) icon.
-5. Click the **Deploy** button (top right) -> select **New deployment**.
-6. Set:
-   - *Select type:* Click the gear icon and choose **Web app**.
-   - *Execute as:* **Me** (your email).
-   - *Who has access:* **Anyone** (this is vital, so the Cloudflare API can forward logs).
-7. Click **Deploy**.
-8. Authorize the script when prompted (you might need to click "Advanced" -> "Go to Untitled project (unsafe)").
-9. Copy the **Web App URL** (it ends in `/exec`).
-10. Go to your Jazwooden website Admin Dashboard -> **Theme & settings (مظهر الموقع)** and paste the URL in the Google Sheets Webhook field. Click **Save Settings**.
-
----
-
-## 🖼️ How Image Uploads Work
-
-To store drawings, window sketches, and customizable images that customers upload:
-1. Go to [Imgbb.com](https://imgbb.com) and create a free account.
-2. Go to [api.imgbb.com](https://api.imgbb.com/) and click **Create API Key**.
-3. Copy the API Key.
-4. Open the Jazwooden Admin Panel -> **Theme & settings (مظهر الموقع)**.
-5. Paste the API Key in the **Imgbb API Key** field and save.
-*If no API key is specified, the website falls back to saving images as temporary Base64-encoded strings locally so it stays fully testable.*
-
----
-
-## 🛠️ Admin Dashboard Access
-
-- **Admin Login Link:** Located at the bottom of the footer on every page.
-- **Default passcode:** **`jazadmin2026`**
-- **Dashboard Capabilities:**
-  - **Products:** Add, edit, delete catalog items, set customizable status (shows/hides the custom phrase input box), set image requirements, mark as Best Seller, and set delivery times.
-  - **Categories:** Add and delete categories.
-  - **Orders:** View custom design requests and store orders, track status (New, Contacting, In Progress, Completed, Cancelled), and manually sync orders to Google Sheets.
-  - **Subscriptions:** View/manage newsletter list.
-  - **Content:** Update YouTube video URLs for the homepage gallery, edit "About Us", and manage customer reviews.
-  - **Visual Identity/Theme:** Change the global colors (Primary wood brown, Secondary gold accent, Background ivory, Text espresso) live using color pickers.
-
----
-
-## ☁️ How to Deploy to Cloudflare Pages
-
-Cloudflare Pages offers fast, free static hosting with integrated serverless functions:
-
-### Method A: Wrangler CLI Deploy (Easiest for testing)
-1. Log in to your Cloudflare account from terminal:
-   ```bash
-   npx wrangler login
-   ```
-2. Deploy the directory:
-   ```bash
-   npx wrangler pages deploy . --project-name=jazwooden
-   ```
-3. Cloudflare will automatically deploy your frontend and build the serverless functions inside `/functions`.
-
-### Method B: Git Integration (Recommended for production updates)
-1. Push this folder to a GitHub repository.
-2. Go to your **Cloudflare Dashboard** -> **Workers & Pages** -> **Create application** -> **Pages** -> **Connect to Git**.
-3. Select your repository.
-4. Set build settings:
-   - *Framework preset:* None.
-   - *Build command:* Leave blank.
-   - *Build output directory:* `/` (root directory).
-5. Click **Save and Deploy**. Any future pushes to your GitHub repo will automatically update the website live!
+* **تسجيل دخول لوحة التحكم**: ادخل المسار `/admin` أو اضغط زر لوحة التحكم في الهيدر/الفوتر، واستخدم كلمة السر الإدارية `jazadmin2026`.
+* **اختبار الاتصالات في اللوحة**: ادخل لتبويب "إعدادات واتساب" أو "Google" واضغط **اختبار الاتصال** للتأكد من المخرجات المباشرة.
+* **حل مشكلة 403 Permission Denied في جوجل**: تأكد من مشاركة ملف الشيت ومجلد درايف مع بريد الـ Service Account بصلاحية Editor.
