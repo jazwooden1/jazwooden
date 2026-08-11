@@ -987,7 +987,10 @@ function handleDirectOrderSubmit(event) {
     hasError = true;
   }
 
-  if (hasError) return;
+  if (hasError) {
+    showToast(currentLanguage === 'ar' ? 'الرجاء تصحيح الحقول المحددة باللون الأحمر أولاً' : 'Please fix highlighted fields first', 'error');
+    return;
+  }
 
   const submitBtn = event.target.querySelector('button[type="submit"]');
   if (submitBtn) submitBtn.disabled = true;
@@ -1068,7 +1071,10 @@ function handleCustomDesignSubmit(event) {
     hasError = true;
   }
 
-  if (hasError) return;
+  if (hasError) {
+    showToast(currentLanguage === 'ar' ? 'الرجاء تصحيح الحقول المحددة باللون الأحمر أولاً' : 'Please fix highlighted fields first', 'error');
+    return;
+  }
 
   const proceedRequest = (imageUrl = '') => {
     const orderData = {
