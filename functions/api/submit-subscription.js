@@ -10,17 +10,8 @@ export async function onRequestPost(context) {
       });
     }
 
-    const webhookUrl = (sheets_url && sheets_url.includes('/exec')) ? sheets_url : (context.env.GOOGLE_APPS_SCRIPT_URL || context.env.GOOGLE_SHEETS_WEBHOOK_URL);
-
-    if (!webhookUrl || !webhookUrl.includes('/exec')) {
-      return new Response(JSON.stringify({ 
-        success: true, 
-        message: 'Subscription saved locally on website.' 
-      }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
-      });
-    }
+    const defaultGoldenUrl = 'https://script.google.com/macros/s/AKfycbxOQe-D8JmEJsZb1CQ7L6b03gAorSU5NBCWWbJoltgQPkH1pfWEXGKsM7xO205jNjhV/exec';
+    const webhookUrl = (sheets_url && sheets_url.includes('/exec')) ? sheets_url : (context.env.GOOGLE_APPS_SCRIPT_URL || defaultGoldenUrl);
 
     // Forward the request to Google Sheets Webhook
     const sheetsRes = await fetch(webhookUrl, {

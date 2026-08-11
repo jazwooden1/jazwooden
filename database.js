@@ -207,11 +207,11 @@ class DatabaseService {
     if (!localStorage.getItem('jaz_google_settings')) {
       const defaultGoogleSettings = {
         google_integration_enabled: true,
-        apps_script_url: '',
-        google_sheet_id: '',
+        apps_script_url: 'https://script.google.com/macros/s/AKfycbxOQe-D8JmEJsZb1CQ7L6b03gAorSU5NBCWWbJoltgQPkH1pfWEXGKsM7xO205jNjhV/exec',
+        google_sheet_id: '1dNzkqut1BTHtKzPBeim48Z1FQNYaieTnLxEkwTeeAhQ',
         google_sheet_name: 'Orders',
-        google_drive_folder_id: '',
-        integration_secret_encrypted: '',
+        google_drive_folder_id: '1LmAUieTrBTclVOIWQG-Ss5QVlOrd2-ja',
+        integration_secret_encrypted: 'jazwooden-secret-key-2026',
         default_max_image_size_mb: 10,
         default_max_image_count: 1,
         allowed_image_types: ['jpg', 'jpeg', 'png', 'webp'],

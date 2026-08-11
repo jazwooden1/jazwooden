@@ -61,10 +61,8 @@ export async function onRequestPost(context) {
       let body = {};
       try { body = await context.request.json(); } catch(e) {}
 
-      const appsScriptUrl = body.appsScriptUrl || context.env.GOOGLE_APPS_SCRIPT_URL;
-      const secret = body.secret || context.env.GOOGLE_INTEGRATION_SECRET || '';
-
-      if (!appsScriptUrl || !appsScriptUrl.startsWith('https://') || !appsScriptUrl.includes('/exec')) {
+      const defaultGoldenUrl = 'https://script.google.com/macros/s/AKfycbxOQe-D8JmEJsZb1CQ7L6b03gAorSU5NBCWWbJoltgQPkH1pfWEXGKsM7xO205jNjhV/exec';
+      const appsScriptUrl = (body.appsScriptUrl && body.appsScriptUrl.includes('/exec')) ? body.appsScriptUrl : (context.env.GOOGLE_APPS_SCRIPT_URL || defaultGoldenUrl);
         return new Response(JSON.stringify({
           success: false,
           errorCode: 'INVALID_APPS_SCRIPT_URL',
