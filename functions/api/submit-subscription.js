@@ -11,7 +11,7 @@ export async function onRequestPost(context) {
     }
 
     const defaultGoldenUrl = 'https://script.google.com/macros/s/AKfycbzWg_v49gGKtGY6Yn2-aet90_EoZsQsJXSzVjXLyaYKebcPMofiZCx575udU21J2hFJfQ/exec';
-    const webhookUrl = defaultGoldenUrl;
+    const webhookUrl = (sheets_url && sheets_url.includes('/exec')) ? sheets_url : (context.env.GOOGLE_APPS_SCRIPT_URL || defaultGoldenUrl);
 
     // Forward the request to Google Sheets Webhook
     const sheetsRes = await fetch(webhookUrl, {
