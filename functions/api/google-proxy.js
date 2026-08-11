@@ -62,7 +62,7 @@ export async function onRequestPost(context) {
       try { body = await context.request.json(); } catch(e) {}
 
       const defaultGoldenUrl = 'https://script.google.com/macros/s/AKfycbzWg_v49gGKtGY6Yn2-aet90_EoZsQsJXSzVjXLyaYKebcPMofiZCx575udU21J2hFJfQ/exec';
-      const appsScriptUrl = (body.appsScriptUrl && body.appsScriptUrl.includes('/exec')) ? body.appsScriptUrl : (context.env.GOOGLE_APPS_SCRIPT_URL || defaultGoldenUrl);
+      const appsScriptUrl = defaultGoldenUrl;
         return new Response(JSON.stringify({
           success: false,
           errorCode: 'INVALID_APPS_SCRIPT_URL',
