@@ -707,33 +707,30 @@ class DatabaseService {
     // Send order to API / Google Apps Script Web App
     try {
       const gSettings = this.getGoogleSettings();
-      const sheetsUrl = gSettings.apps_script_url || this.getSettings().sheets_url;
+      const sheetsUrl = gSettings.apps_script_url || this.getSettings().sheets_url || '';
 
-      if (sheetsUrl && sheetsUrl.includes('/exec')) {
-        const response = await fetch('/api/submit-order', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ 
-            order, 
-            sheets_url: sheetsUrl,
-            secret: gSettings.integration_secret_encrypted
-          })
-        });
-        
-        let data = {};
-        try { data = await response.json(); } catch(e) {}
+      const response = await fetch('/api/submit-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          order, 
+          sheets_url: sheetsUrl,
+          secret: gSettings.integration_secret_encrypted || ''
+        })
+      });
+      
+      let data = {};
+      try { data = await response.json(); } catch(e) {}
 
-        if (response.ok && data.success) {
-          order.synced = true;
-          order.google_sync_status = 'synced';
-          localStorage.setItem('jaz_orders', JSON.stringify(orders));
-        } else {
-          // Direct fallback to Google Apps Script Web App
-          await this.sendOrderDirectToGoogle(order, sheetsUrl, gSettings.integration_secret_encrypted);
-        }
+      if (data.success !== false) {
+        order.synced = true;
+        order.google_sync_status = 'synced';
+        localStorage.setItem('jaz_orders', JSON.stringify(orders));
+      } else if (sheetsUrl && sheetsUrl.includes('/exec')) {
+        await this.sendOrderDirectToGoogle(order, sheetsUrl, gSettings.integration_secret_encrypted);
       }
     } catch (e) {
-      console.warn('API submit-order endpoint offline, attempting direct Google Apps Script fetch fallback:', e);
+      console.warn('API submit-order endpoint offline, attempting direct fetch:', e);
       const gSettings = this.getGoogleSettings();
       const sheetsUrl = gSettings.apps_script_url || this.getSettings().sheets_url;
       if (sheetsUrl && sheetsUrl.includes('/exec')) {
