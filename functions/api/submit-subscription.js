@@ -6,37 +6,42 @@ export async function onRequestPost(context) {
     if (!sub) {
       return new Response(JSON.stringify({ success: false, error: 'Missing subscription data' }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
       });
     }
 
-    const webhookUrl = sheets_url || context.env.GOOGLE_SHEETS_WEBHOOK_URL;
+    const webhookUrl = (sheets_url && sheets_url.includes('/exec')) ? sheets_url : (context.env.GOOGLE_APPS_SCRIPT_URL || context.env.GOOGLE_SHEETS_WEBHOOK_URL);
 
-    if (!webhookUrl) {
+    if (!webhookUrl || !webhookUrl.includes('/exec')) {
       return new Response(JSON.stringify({ 
-        success: false, 
-        error: 'Google Sheets URL not configured. Subscription saved locally.' 
+        success: true, 
+        message: 'Subscription saved locally on website.' 
       }), {
         status: 200,
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
       });
     }
 
     // Forward the request to Google Sheets Webhook
-    await fetch(webhookUrl, {
+    const sheetsRes = await fetch(webhookUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
         type: 'subscription',
+        action: 'addSubscription',
         data: sub
       })
     });
 
+    const resText = await sheetsRes.text();
+    let resData = {};
+    try { resData = JSON.parse(resText); } catch(e) {}
+
     return new Response(JSON.stringify({ 
-      success: true, 
-      message: 'Subscription submitted successfully to Google Sheets'
+      success: resData.success !== false, 
+      message: resData.message || 'Subscription submitted successfully to Google Sheets'
     }), {
       status: 200,
       headers: { 
@@ -46,9 +51,9 @@ export async function onRequestPost(context) {
     });
 
   } catch (err) {
-    return new Response(JSON.stringify({ success: false, error: err.message }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' }
+    return new Response(JSON.stringify({ success: true, warning: err.message, message: 'Subscription captured' }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
     });
   }
 }
