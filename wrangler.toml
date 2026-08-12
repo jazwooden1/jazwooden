@@ -1,11 +1,13 @@
 name = "jazwooden"
-pages_build_output_dir = "dist"
-compatibility_date = "2026-08-11"
+pages_build_output_dir = "."
 
+# Cloudflare Pages Functions Environment Variables
 [vars]
-MOCK_MODE = "true"
-GOOGLE_SHEET_ID = "1V_FvEKSps2FFOcCOyhVk2AT_IoKsNKwegC-TfDCPxFw"
-GOOGLE_DRIVE_FOLDER_ID = "1LmAUieTrBTclVOIWQG-Ss5QVlOrd2-ja"
-WHATSAPP_LANGUAGE_CODE = "ar"
-WHATSAPP_TEMPLATE_NAME = "jaz_order_confirmation"
-ADMIN_USERNAME = "admin"
+GOOGLE_APPS_SCRIPT_URL = ""
+GOOGLE_INTEGRATION_SECRET = ""
+
+# KV Namespace Binding for Cross-Device State Sync
+# Create KV in Cloudflare Dashboard: Workers & Pages -> KV -> Create Namespace "JAZ_KV"
+# kv_namespaces = [
+#   { binding = "JAZ_KV", id = "<YOUR_KV_NAMESPACE_ID>" }
+# ]
