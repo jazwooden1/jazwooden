@@ -1221,7 +1221,10 @@
               <form id="admin-social-form" onsubmit="handleSaveSocialLinks(event)" class="card max-w-md mt-3">
                 <div class="form-group">
                   <label><i class="fa-brands fa-whatsapp text-success"></i> رقم الواتساب (مع رمز الدولة)</label>
-                  <input type="text" id="social-whatsapp" placeholder="مثال: 962790000000" dir="ltr">
+                  <div class="input-with-action">
+                    <input type="text" id="social-whatsapp" placeholder="مثال: 962790000000" dir="ltr">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="testWhatsAppIntegration()" style="margin-right:8px;">اختبار واتساب</button>
+                  </div>
                   <small class="text-muted">بدون + في البداية. سيُستخدم في جميع أزرار الواتساب.</small>
                 </div>
                 <div class="form-group">

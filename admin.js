@@ -1378,6 +1378,35 @@ function resetGoogleConnectionStatus() {
   }
 }
 
+// Test WhatsApp Integration from Admin Panel
+async function testWhatsAppIntegration() {
+  const phoneEl = document.getElementById('social-whatsapp');
+  if (!phoneEl) { showToast('حقل رقم الواتساب غير موجود في الواجهة', 'error'); return; }
+  const to = phoneEl.value.trim();
+  if (!to) { showToast('يرجى إدخال رقم واتساب صالح للاختبار', 'error'); return; }
+
+  showToast('جارٍ إرسال رسالة اختبار واتساب...', 'warning');
+  try {
+    const res = await fetch('/api/test-whatsapp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ to: to, message: 'رسالة اختبار من لوحة تحكم Jazwooden — إذا وصلت، تكون إعدادات WhatsApp صحيحة.' })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast('تم إرسال رسالة الاختبار بنجاح ✅', 'success');
+    } else {
+      showToast('فشل إرسال رسالة الاختبار: ' + (data.message || data.error || 'خطأ غير معروف'), 'error');
+      db.logGoogleError({ operation: 'whatsapp-test', errorCode: data.error || 'WA_TEST_FAILED', error_message: JSON.stringify(data) });
+      renderGoogleErrorLogsTable();
+    }
+  } catch (err) {
+    showToast('خطأ أثناء إرسال الاختبار: ' + String(err), 'error');
+    db.logGoogleError({ operation: 'whatsapp-test', errorCode: 'NETWORK_ERROR', error_message: String(err) });
+    renderGoogleErrorLogsTable();
+  }
+}
+
 function renderStorageMeterCard() {
   const metrics = db.getStorageMetrics();
   const g = db.getGoogleSettings();

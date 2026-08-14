@@ -40,6 +40,61 @@ function doPost(e) {
 
     var action = String(payload.action || payload.type || "").trim();
 
+    // ACTION: Upload Image (base64 payload) - saves to Drive and returns file info
+    if (action === 'uploadImage' || action === 'upload_image') {
+      try {
+        var uploadId = payload.uploadId || ('upl_' + new Date().getTime());
+        var storedFileName = payload.storedFileName || payload.originalFileName || ('upload-' + uploadId + '.jpg');
+        var mimeType = payload.mimeType || 'image/jpeg';
+        var base64Data = payload.base64Data || '';
+        var folderId = payload.folderId || payload.googleDriveFolderId || '';
+
+        if (!base64Data) {
+          return sendJson({ success: false, errorCode: 'NO_DATA', message: 'No base64Data provided' });
+        }
+
+        // Decode base64 and create file in Drive
+        var bytes = Utilities.base64Decode(base64Data);
+        var blob = Utilities.newBlob(bytes, mimeType, storedFileName);
+
+        var file;
+        if (folderId) {
+          try {
+            var folder = DriveApp.getFolderById(folderId);
+            file = folder.createFile(blob);
+          } catch (ferr) {
+            // fallback to root folder if provided folder not accessible
+            file = DriveApp.createFile(blob);
+          }
+        } else {
+          file = DriveApp.createFile(blob);
+        }
+
+        // Make file viewable via link (optional) - set to anyone with link can view
+        try {
+          file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+        } catch (shareErr) {
+          // ignore sharing errors
+        }
+
+        var fileId = file.getId();
+        var fileUrl = file.getUrl();
+
+        return sendJson({
+          success: true,
+          action: 'uploadImage',
+          uploadId: uploadId,
+          fileId: fileId,
+          fileUrl: fileUrl,
+          storedFileName: storedFileName,
+          message: 'File uploaded to Drive successfully'
+        });
+
+      } catch (err) {
+        return sendJson({ success: false, errorCode: 'UPLOAD_FAILED', message: String(err) });
+      }
+    }
+
     if (action === "healthCheck" || action === "health_check" || action === "testConnection") {
       return sendJson({
         success: true,

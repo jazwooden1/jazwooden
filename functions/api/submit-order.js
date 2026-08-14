@@ -35,6 +35,51 @@ export async function onRequestPost(context) {
       resData = { success: true, message: 'Order logged successfully to Google Sheets' };
     }
 
+    // NON-BLOCKING: Send WhatsApp notifications (if configured in Cloudflare env)
+    try {
+      const whatsappToken = context.env.WHATSAPP_TOKEN || '';
+      const whatsappPhoneId = context.env.WHATSAPP_PHONE_ID || '';
+      const adminWhats = context.env.ADMIN_WHATSAPP_NUMBER || '';
+
+      const sanitizePhone = (p) => (p || '').toString().replace(/[^0-9]/g, '');
+      const customerPhone = sanitizePhone(order.phone || order.mobile || order.to || '');
+
+      if (whatsappToken && whatsappPhoneId && (customerPhone || adminWhats)) {
+        // prepare messages
+        const orderRef = (resData && (resData.orderId || resData.id)) || (order.id || order.orderId || 'N/A');
+        const customerMsg = `شكراً لطلبك لدى Jazwooden! رقم الطلب: ${orderRef}. سنعاود الاتصال قريباً.`;
+        const adminMsg = `طلب جديد وصل. رقم الطلب: ${orderRef}. اسم العميل: ${order.name || order.customer_name || ''}. هاتف: ${customerPhone}`;
+
+        // send (fire-and-forget)
+        (async () => {
+          try {
+            if (customerPhone) {
+              await fetch(`https://graph.facebook.com/v17.0/${whatsappPhoneId}/messages`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${whatsappToken}` },
+                body: JSON.stringify({ messaging_product: 'whatsapp', to: customerPhone, type: 'text', text: { body: customerMsg } })
+              });
+            }
+            if (adminWhats) {
+              const adminTo = sanitizePhone(adminWhats);
+              if (adminTo) {
+                await fetch(`https://graph.facebook.com/v17.0/${whatsappPhoneId}/messages`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${whatsappToken}` },
+                  body: JSON.stringify({ messaging_product: 'whatsapp', to: adminTo, type: 'text', text: { body: adminMsg } })
+                });
+              }
+            }
+          } catch (err) {
+            // write to console only; do not fail the main flow
+            console.error('WhatsApp send error:', err);
+          }
+        })();
+      }
+    } catch (waErr) {
+      console.error('WhatsApp integration check failed:', waErr);
+    }
+
     return new Response(JSON.stringify({ 
       success: resData.success !== false, 
       sheetRow: resData.sheetRow || 0,
